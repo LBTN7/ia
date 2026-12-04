@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<title>NOVA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090b14;--panel:#111522;--border:#262c40;--text:#f4f5ff;--muted:#9da6c0;--accent:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100dvh;display:flex;flex-direction:column;max-width:950px;margin:auto}
+header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);background:#0c0f1b}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:1px}
+.logo{width:37px;height:37px;border-radius:13px;background:linear-gradient(135deg,#a78bfa,#5865f2);display:grid;place-items:center;font-size:21px;color:white}
+.actions{display:flex;gap:8px}
+.btn,.iconbtn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:10px}
+.iconbtn{width:42px;height:42px;font-size:18px}
+main{flex:1;display:flex;flex-direction:column;padding:18px 14px;min-height:0}
+.welcome{text-align:center;margin:auto auto 22px;max-width:540px}
+.orb{width:76px;height:76px;margin:0 auto 20px;border-radius:27px;background:radial-gradient(circle at 30% 25%,#d7c5ff,#7c5cf4 48%,#252d75);box-shadow:0 0 50px #7653f455;display:grid;place-items:center;font-size:37px}
+h1{font-size:30px;margin:0 0 12px}
+p{color:var(--muted);line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.chip{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px;color:#e5e7ff;text-align:left}
+#chat{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding-bottom:18px}
+.msg{max-width:94%;line-height:1.65;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:#252344;border:1px solid #494071;border-radius:18px 18px 5px 18px;padding:12px 15px;white-space:pre-wrap}
+.msg.assistant{align-self:flex-start;width:100%;padding:4px 2px}
+.msg.assistant .label{font-size:12px;color:#b9a7ff;margin-bottom:7px;font-weight:700}
+.msg.assistant .content{white-space:pre-wrap}
+.msg pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080b13;padding:13px;border:1px solid var(--border);border-radius:12px;overflow-x:auto}
+.msg code{font-family:ui-monospace,monospace;font-size:13px}
+#composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 15%);padding:16px 12px calc(14px + env(safe-area-inset-bottom))}
+.composerbox{max-width:760px;margin:auto;border:1px solid #343952;border-radius:20px;background:#131726;padding:10px;box-shadow:0 8px 35px #0005}
+#prompt{display:block;width:100%;resize:none;min-height:48px;max-height:150px;background:transparent;color:var(--text);border:0;outline:0;padding:9px}
+.composerbottom{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hint{font-size:11px;color:var(--muted);padding-left:6px}
+.send{background:linear-gradient(135deg,#a78bfa,#7064ee);border:0;border-radius:13px;padding:11px 17px;color:white;font-weight:700}
+.send:disabled{opacity:.5}
+.status{text-align:center;font-size:12px;color:var(--muted);padding:7px}
+.panel{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:flex-end;justify-content:center}
+.panel.open{display:flex}
+.sheet{width:100%;max-width:600px;max-height:88dvh;overflow:auto;background:#111522;border:1px solid var(--border);border-radius:24px 24px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}
+.sheet h2{margin-top:0}
+.field{display:flex;flex-direction:column;gap:8px;margin:17px 0}
+.field label{font-size:13px;color:#c5cbe0}
+.field input,.field select,.field textarea{width:100%;padding:13px;background:#090c15;color:white;border:1px solid var(--border);border-radius:12px;min-width:0}
+.primary{width:100%;border:0;border-radius:13px;background:#8b73ef;color:white;padding:13px;font-weight:700}
+.secondary{width:100%;border:1px solid var(--border);border-radius:13px;background:transparent;color:white;padding:12px;margin-top:9px}
+.small{font-size:12px}
+.historyitem{display:flex;gap:8px;margin:8px 0}
+.historyitem button{flex:1;text-align:left}
+@media(min-width:650px){main{padding:28px 24px}#composer{padding-bottom:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">✦</div>NOVA AI</div>
+  <div class="actions">
+    <button class="iconbtn" id="historyBtn" aria-label="Historique">◷</button>
+    <button class="iconbtn" id="settingsBtn" aria-label="Paramètres">⚙</button>
+    <button class="iconbtn" id="newBtn" aria-label="Nouvelle discussion">＋</button>
+  </div>
+</header>
+<main>
+  <section class="welcome" id="welcome">
+    <div class="orb">✦</div>
+    <h1>Que pouvons-nous créer ?</h1>
+    <p>Ton assistant pour apprendre, réfléchir, programmer et imaginer de nouveaux projets.</p>
+    <div class="chips">
+      <button class="chip" data-prompt="Apprends-moi quelque chose de fascinant aujourd'hui.">🧠 Apprendre</button>
+      <button class="chip" data-prompt="Crée un site web moderne et explique-moi comment le publier.">💻 Programmer</button>
+      <button class="chip" data-prompt="Aide-moi à trouver une idée de projet originale et réalisable gratuitement.">🚀 Créer un projet</button>
+      <button class="chip" data-prompt="Explique-moi une méthode pour mieux organiser ma journée.">✨ S'organiser</button>
+    </div>
+  </section>
+  <section id="chat" aria-live="polite"></section>
+</main>
+<div id="composer">
+  <div class="composerbox">
+    <textarea id="prompt" rows="1" placeholder="Pose ta question à NOVA AI…" aria-label="Ton message"></textarea>
+    <div class="composerbottom">
+      <span class="hint">Entrée pour envoyer · Maj + Entrée pour une ligne</span>
+      <button class="send" id="sendBtn">Envoyer ↑</button>
+    </div>
+  </div>
+  <div class="status" id="status">Mode de démonstration · Configure un modèle dans ⚙</div>
+</div>
+</div>
+
+<div class="panel" id="settingsPanel">
+ <div class="sheet">
+  <h2>⚙ Configuration de NOVA</h2>
+  <p>Connecte ton propre accès à une IA compatible avec l'API OpenAI. Une offre gratuite peut avoir des quotas.</p>
+  <div class="field">
+   <label for="endpoint">Adresse de l'API</label>
+   <input id="endpoint" value="https://api.groq.com/openai/v1/chat/completions">
+  </div>
+  <div class="field">
+   <label for="model">Nom du modèle</label>
+   <input id="model" value="openai/gpt-oss-120b">
+  </div>
+  <div class="field">
+   <label for="apiKey">Ta clé API personnelle</label>
+   <input id="apiKey" type="password" placeholder="Colle ta clé ici" autocomplete="off">
+  </div>
+  <p class="small">Sécurité : ne publie jamais ta clé dans GitHub. Elle sera enregistrée uniquement dans le stockage local de ce navigateur. Évite cette option sur un appareil partagé. Pour un site public utilisé par plusieurs personnes, utilise un serveur intermédiaire sécurisé.</p>
+  <button class="primary" id="saveSettings">Enregistrer les réglages</button>
+  <button class="secondary" id="testBtn">Tester la connexion</button>
+  <button class="secondary" id="clearKey">Effacer la clé enregistrée</button>
+  <button class="secondary closePanel">Fermer</button>
+ </div>
+</div>
+
+<div class="panel" id="historyPanel">
+ <div class="sheet">
+  <h2>◷ Tes conversations</h2>
+  <div id="historyList"></div>
+  <button class="secondary closePanel">Fermer</button>
+ </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const STORE="nova_ai_settings_v1";
+const HISTORY="nova_ai_history_v1";
+let settings={endpoint:"https://api.groq.com/openai/v1/chat/completions",model:"openai/gpt-oss-120b",key:""};
+let conversations=[];
+let current=[];
+let busy=false;
+
+try{
+ const s=JSON.parse(localStorage.getItem(STORE)||"{}");
+ settings={...settings,...s};
+ conversations=JSON.parse(localStorage.getItem(HISTORY)||"[]");
+}catch(e){}
+
+$("endpoint").value=settings.endpoint;
+$("model").value=settings.model;
+$("apiKey").value=settings.key;
+$("status").textContent=settings.key?"Modèle configuré":"Mode de démonstration · Configure un modèle dans ⚙";
+
+function persist(){
+ try{localStorage.setItem(STORE,JSON.stringify(settings));}catch(e){}
+}
+function saveHistory(){
+ try{
+  if(current.length){
+   const first=current.find(m=>m.role==="user");
+   const title=first?first.content.slice(0,55):"Nouvelle discussion";
+   const id=Date.now();
+   conversations.unshift({id,title,messages:current.slice()});
+   conversations=conversations.slice(0,30);
+   localStorage.setItem(HISTORY,JSON.stringify(conversations));
+  }
+ }catch(e){}
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function format(s){
+ let t=esc(s);
+ t=t.replace(/```([\w-]*)\n?([\s\S]*?)```/g,(_,lang,code)=>
+  '<pre><code>'+code.trim()+'</code></pre>');
+ t=t.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+ t=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+ t=t.replace(/\n/g,'<br>');
+ return t;
+}
+function render(){
+ $("welcome").style.display=current.length?"none":"block";
+ $("chat").innerHTML="";
+ current.forEach(m=>{
+  const div=document.createElement("div");
+  div.className="msg "+(m.role==="user"?"user":"assistant");
+  if(m.role==="assistant"){
+   div.innerHTML='<div class="label">✦ NOVA AI</div><div class="content">'+format(m.content)+'</div>';
+  }else div.textContent=m.content;
+  $("chat").appendChild(div);
+ });
+ window.scrollTo(0,document.body.scrollHeight);
+}
+function setStatus(s){$("status").textContent=s;}
+function newChat(){
+ saveHistory();
+ current=[];
+ render();
+ setStatus(settings.key?"Modèle configuré":"Mode de démonstration · Configure un modèle dans ⚙");
+}
+async function requestAI(){
+ if(busy)return;
+ const box=$("prompt");
+ const value=box.value.trim();
+ if(!value)return;
+ if(!settings.key){
+  current.push({role:"user",content:value});
+  current.push({role:"assistant",content:"Pour me connecter à un véritable modèle d'IA, ouvre ⚙ et configure un fournisseur compatible. Sans clé API, cette version propose seulement l'interface et l'historique : elle ne peut pas inventer de vraies réponses d'IA.\n\nTu peux obtenir une clé depuis le site officiel de ton fournisseur et vérifier ses conditions et limites gratuites avant de l'utiliser."});
+  box.value="";
+  render();
+  return;
+ }
+ current.push({role:"user",content:value});
+ box.value="";
+ busy=true;
+ $("sendBtn").disabled=true;
+ render();
+ setStatus("NOVA réfléchit…");
+ const loading=document.createElement("div");
+ loading.className="msg assistant";
+ loading.textContent="✦ NOVA prépare une réponse…";
+ $("chat").appendChild(loading);
+ try{
+  const endpoint=settings.endpoint.trim();
+  if(!/^https:\/\/[^ ]+/i.test(endpoint))throw new Error("L'adresse de l'API doit commencer par https://");
+  const response=await fetch(endpoint,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.key},
+   body:JSON.stringify({
+    model:settings.model,
+    messages:[
+     {role:"system",content:"Tu es NOVA AI, un assistant polyvalent, clair, utile et honnête. Réponds en français par défaut. Explique les étapes simplement. Pour le code, donne des exemples complets et signale les limites réelles."},
+     ...current.slice(-20).map(m=>({role:m.role,content:m.content}))
+    ],
+    temperature:0.7,
+    max_tokens:1800,
+    stream:false
+   })
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error?.message||"Erreur HTTP "+response.status+". Vérifie le modèle, la clé et les limites du fournisseur.");
+  const answer=data.choices?.[0]?.message?.content;
+  if(!answer)throw new Error("Le fournisseur n'a pas renvoyé de réponse textuelle.");
+  current.push({role:"assistant",content:answer});
+  setStatus("Réponse reçue · Modèle : "+settings.model);
+ }catch(e){
+  current.push({role:"assistant",content:"Impossible d'obtenir une réponse : "+e.message+"\n\nVérifie ta connexion, ta clé API, le modèle et les quotas du fournisseur. Si l'erreur mentionne CORS, ce fournisseur ne permet peut-être pas les appels directs depuis le navigateur."});
+  setStatus("Erreur de connexion");
+ }finally{
+  busy=false;
+  $("sendBtn").disabled=false;
+  render();
+ }
+}
+$("sendBtn").addEventListener("click",requestAI);
+$("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();requestAI();}
+});
+$("prompt").addEventListener("input",e=>{
+ e.target.style.height="auto";
+ e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";
+});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{
+ $("prompt").value=b.dataset.prompt;
+ $("prompt").focus();
+}));
+$("newBtn").addEventListener("click",newChat);
+$("settingsBtn").addEventListener("click",()=>$("settingsPanel").classList.add("open"));
+$("historyBtn").addEventListener("click",()=>{
+ const list=$("historyList");
+ list.innerHTML="";
+ if(!conversations.length)list.textContent="Aucune conversation enregistrée.";
+ conversations.forEach(c=>{
+  const row=document.createElement("div");
+  row.className="historyitem";
+  const btn=document.createElement("button");
+  btn.className="btn";
+  btn.textContent=c.title;
+  btn.onclick=()=>{
+   saveHistory();
+   current=c.messages||[];
+   render();
+   $("historyPanel").classList.remove("open");
+  };
+  row.appendChild(btn);
+  list.appendChild(row);
+ });
+ $("historyPanel").classList.add("open");
+});
+document.querySelectorAll(".closePanel").forEach(b=>b.addEventListener("click",()=>{
+ b.closest(".panel").classList.remove("open");
+}));
+document.querySelectorAll(".panel").forEach(p=>p.addEventListener("click",e=>{
+ if(e.target===p)p.classList.remove("open");
+}));
+$("saveSettings").addEventListener("click",()=>{
+ settings.endpoint=$("endpoint").value.trim();
+ settings.model=$("model").value.trim();
+ settings.key=$("apiKey").value.trim();
+ if(!settings.endpoint||!settings.model){alert("Renseigne l'adresse et le modèle.");return;}
+ persist();
+ setStatus(settings.key?"Modèle configuré":"Mode de démonstration");
+ alert("Réglages enregistrés sur cet appareil.");
+ $("settingsPanel").classList.remove("open");
+});
+$("clearKey").addEventListener("click",()=>{
+ settings.key="";
+ $("apiKey").value="";
+ persist();
+ setStatus("Mode de démonstration");
+ alert("La clé enregistrée a été effacée.");
+});
+$("testBtn").addEventListener("click",async()=>{
+ settings.endpoint=$("endpoint").value.trim();
+ settings.model=$("model").value.trim();
+ settings.key=$("apiKey").value.trim();
+ if(!settings.key){alert("Entre d'abord ta clé API.");return;}
+ $("testBtn").disabled=true;
+ $("testBtn").textContent="Test en cours…";
+ try{
+  const r=await fetch(settings.endpoint,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.key},
+   body:JSON.stringify({model:settings.model,messages:[{role:"user",content:"Réponds uniquement : Connexion réussie."}],max_tokens:30})
+  });
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error?.message||"Erreur HTTP "+r.status);
+  alert("Connexion réussie ! "+(d.choices?.[0]?.message?.content||""));
+ }catch(e){alert("Échec du test : "+e.message);}
+ finally{$("testBtn").disabled=false;$("testBtn").textContent="Tester la connexion";}
+});
+render();
+})();
+</script>
+</body>
+</html>
