@@ -11,7 +11,7 @@ export default async function handler(req, res) {
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "OPENAI_API_KEY est absente dans les variables Vercel."
+      error: "OPENAI_API_KEY absente des variables Vercel."
     });
   }
 
@@ -20,19 +20,17 @@ export default async function handler(req, res) {
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
-        error: "Aucune question reçue."
+        error: "Aucun message reçu."
       });
     }
 
-    // Conserve uniquement les messages texte utiles.
     const input = messages
-      .filter(
-        (m) =>
-          (m.role === "user" || m.role === "assistant") &&
-          typeof m.content === "string"
+      .filter(m =>
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string"
       )
       .slice(-20)
-      .map((m) => ({
+      .map(m => ({
         role: m.role,
         content: m.content
       }));
@@ -49,15 +47,16 @@ export default async function handler(req, res) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
+          "Authorization": "Bearer " + apiKey
         },
         body: JSON.stringify({
           model: "gpt-4.1-mini",
           instructions:
-            "Tu es NOVA AI, un assistant utile, clair et pédagogique. " +
+            "Tu es NOVA AI, un assistant utile et pédagogique. " +
             "Réponds en français par défaut. Aide à apprendre, programmer, " +
-            "créer des projets et s'organiser. Explique les étapes simplement.",
-          input
+            "créer des projets et organiser les tâches. " +
+            "Explique clairement et donne des exemples lorsque c'est utile.",
+          input: input
         })
       }
     );
@@ -65,7 +64,7 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("OpenAI API error:", response.status, data);
+      console.error("OpenAI error:", response.status, data);
 
       if (response.status === 401) {
         return res.status(502).json({
@@ -75,13 +74,13 @@ export default async function handler(req, res) {
 
       if (response.status === 429) {
         return res.status(502).json({
-          error: "Limite ou quota API atteint. Vérifie ta facturation OpenAI."
+          error: "Limite ou quota API atteint. Vérifie les crédits API."
         });
       }
 
       return res.status(502).json({
         error: data.error?.message ||
-          "OpenAI n'a pas pu répondre à cette demande."
+          "Erreur retournée par OpenAI."
       });
     }
 
@@ -95,10 +94,10 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ reply });
   } catch (error) {
-    console.error("Chat API error:", error);
-
+    console.error("Erreur serveur :", error);
     return res.status(500).json({
-      error: "Erreur interne du serveur. Réessaie plus tard."
+      error: "Erreur interne du serveur."
     });
   }
 }
+
