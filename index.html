@@ -2,315 +2,150 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a12">
-  <title>NOVA AI</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #090a12;
-      --panel: #121523;
-      --border: #292d43;
-      --purple: #9274ff;
-      --text: #f5f4ff;
-      --muted: #a4a8c0;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-        sans-serif;
-    }
-    button, textarea { font: inherit; }
-    button { cursor: pointer; }
-    header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 18px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      background: #090a12ee;
-      backdrop-filter: blur(12px);
-      z-index: 2;
-    }
-    .logo {
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #b29aff, #6850ed);
-      font-size: 28px;
-    }
-    header h1 { font-size: 23px; margin: 0; }
-    .header-actions { margin-left: auto; display: flex; gap: 8px; }
-    .icon-button, .chip {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    main {
-      width: min(850px, 100%);
-      margin: 0 auto;
-      padding: 28px 16px 30px;
-    }
-    #welcome { text-align: center; padding: 35px 0 24px; }
-    .big-logo {
-      margin: 0 auto 24px;
-      width: 100px;
-      height: 100px;
-      border-radius: 30px;
-      display: grid;
-      place-items: center;
-      font-size: 54px;
-      background: radial-gradient(circle at 30% 20%, #c5b4ff, #7553f5 65%, #3c2a94);
-      box-shadow: 0 0 65px #7755ff30;
-    }
-    #welcome h2 { font-size: clamp(28px, 6vw, 42px); margin: 0 0 12px; }
-    #welcome p { color: var(--muted); line-height: 1.6; }
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin: 22px 0;
-    }
-    .chip { border-radius: 18px; padding: 12px 15px; }
-    .chip:active, .icon-button:active { background: #292542; }
-    #chat {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      padding: 15px 0 25px;
-    }
-    .message { max-width: 90%; }
-    .message.user { align-self: flex-end; }
-    .message.assistant { align-self: flex-start; }
-    .speaker {
-      color: #b7a5ff;
-      font-size: 13px;
-      font-weight: 700;
-      margin: 0 0 7px;
-    }
-    .bubble {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      line-height: 1.65;
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-    }
-    .user .bubble {
-      background: #292344;
-      border-color: #514078;
-    }
-    .composer {
-      position: sticky;
-      bottom: 8px;
-      padding: 12px;
-      background: #121523;
-      border: 1px solid #383d59;
-      border-radius: 24px;
-      box-shadow: 0 10px 40px #0005;
-    }
-    textarea {
-      width: 100%;
-      min-height: 76px;
-      resize: vertical;
-      border: 0;
-      outline: 0;
-      color: var(--text);
-      background: transparent;
-      padding: 8px;
-      font-size: 16px;
-    }
-    .composer-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    #send {
-      border: 0;
-      border-radius: 16px;
-      padding: 14px 22px;
-      background: linear-gradient(135deg, #a58aff, #7858f4);
-      color: white;
-      font-weight: 700;
-    }
-    #send:disabled { opacity: .5; cursor: wait; }
-    #status { color: var(--muted); text-align: center; font-size: 13px; }
-    .notice {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-      text-align: center;
-      margin-top: 15px;
-    }
-    .new-chat { font-size: 20px; }
-    @media (max-width: 480px) {
-      header { padding: 13px; }
-      header h1 { font-size: 20px; }
-      .logo { width: 42px; height: 42px; }
-      main { padding: 20px 13px; }
-      .message { max-width: 96%; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a12">
+<title>NOVA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090a12;--panel:#151827;--border:#30344b;--purple:#9274ff;--text:#f6f4ff;--muted:#a9adc3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,textarea{font:inherit}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:15px;border-bottom:1px solid var(--border);background:#090a12ee;backdrop-filter:blur(12px)}
+.logo{width:45px;height:45px;border-radius:15px;background:linear-gradient(135deg,#c1aaff,#6747ed);display:grid;place-items:center;font-size:27px}
+header h1{margin:0;font-size:22px}
+header button{margin-left:auto;background:var(--panel);color:white;border:1px solid var(--border);border-radius:12px;padding:10px}
+main{width:min(820px,100%);margin:auto;padding:20px 14px 30px}
+#welcome{text-align:center;padding:35px 0 25px}
+.biglogo{width:95px;height:95px;margin:0 auto 22px;display:grid;place-items:center;border-radius:30px;font-size:52px;background:linear-gradient(135deg,#c1aaff,#6240ed);box-shadow:0 0 55px #7857ff30}
+h2{font-size:clamp(27px,6vw,40px);margin:0 0 12px}
+.sub{color:var(--muted);line-height:1.6}
+.presets{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:24px 0}
+.chip{background:var(--panel);color:white;border:1px solid var(--border);border-radius:18px;padding:12px}
+#chat{display:flex;flex-direction:column;gap:17px;padding-bottom:22px}
+.message{max-width:95%}
+.message.user{align-self:flex-end}
+.message.assistant{align-self:flex-start;width:100%}
+.speaker{font-size:12px;color:#b8a5ff;font-weight:700;margin-bottom:7px}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:14px 16px;border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.user .bubble{background:#292344;border-color:#514078}
+.composer{position:sticky;bottom:8px;padding:12px;background:var(--panel);border:1px solid #383d59;border-radius:22px;box-shadow:0 8px 35px #0005}
+textarea{width:100%;min-height:75px;resize:vertical;border:0;outline:0;color:white;background:transparent;padding:8px;font-size:16px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+#send{background:linear-gradient(135deg,#aa91ff,#7854f4);color:white;border:0;border-radius:14px;padding:13px 19px;font-weight:bold}
+#send:disabled{opacity:.55}
+#status{text-align:center;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:450px){header{padding:12px}main{padding:15px 11px}.message{max-width:100%}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="logo">✦</div>
-    <h1>NOVA AI</h1>
-    <div class="header-actions">
-      <button class="icon-button" id="history" aria-label="Historique">◷</button>
-      <button class="icon-button" id="newChat" aria-label="Nouvelle conversation">＋</button>
-    </div>
-  </header>
+<header>
+ <div class="logo">✦</div>
+ <h1>NOVA AI</h1>
+ <button id="reset" type="button">＋ Nouveau chat</button>
+</header>
+<main>
+ <section id="welcome">
+  <div class="biglogo">✦</div>
+  <h2>Que pouvons-nous créer ?</h2>
+  <p class="sub">Ton assistant pour apprendre, réfléchir, programmer<br>et imaginer de nouveaux projets.</p>
+  <div class="presets">
+   <button class="chip" data-prompt="Explique-moi ce sujet simplement : ">🧠 Apprendre</button>
+   <button class="chip" data-prompt="Aide-moi à programmer et explique le code : ">💻 Programmer</button>
+   <button class="chip" data-prompt="Aide-moi à créer un projet détaillé : ">🚀 Créer un projet</button>
+   <button class="chip" data-prompt="Aide-moi à organiser mes tâches : ">✨ S'organiser</button>
+  </div>
+ </section>
+ <section id="chat" aria-live="polite"></section>
+ <form id="form" class="composer">
+  <textarea id="question" placeholder="Pose ta question à NOVA AI..." required></textarea>
+  <div class="bottom">
+   <span>Entrée pour envoyer</span>
+   <button id="send" type="submit">Envoyer ↑</button>
+  </div>
+ </form>
+ <p id="status" role="status">Prêt à discuter</p>
+ <p class="note">Les réponses peuvent contenir des erreurs. Vérifie les informations importantes.</p>
+</main>
+<script>
+const form=document.getElementById("form");
+const question=document.getElementById("question");
+const chat=document.getElementById("chat");
+const status=document.getElementById("status");
+const send=document.getElementById("send");
+const welcome=document.getElementById("welcome");
+let history=[];
 
-  <main>
-    <section id="welcome">
-      <div class="big-logo">✦</div>
-      <h2>Que pouvons-nous créer ?</h2>
-      <p>Ton assistant pour apprendre, réfléchir, programmer<br>
-      et imaginer de nouveaux projets.</p>
-      <div class="presets">
-        <button class="chip" data-mode="Apprends-moi ce sujet simplement : ">🧠 Apprendre</button>
-        <button class="chip" data-mode="Aide-moi à programmer. Explique les étapes et donne le code nécessaire : ">💻 Programmer</button>
-        <button class="chip" data-mode="Aide-moi à créer un projet concret, avec un plan détaillé : ">🚀 Créer un projet</button>
-        <button class="chip" data-mode="Aide-moi à organiser mes tâches et à établir un plan : ">✨ S'organiser</button>
-      </div>
-    </section>
+function addMessage(role,text){
+ welcome.hidden=true;
+ const item=document.createElement("article");
+ item.className="message "+role;
+ const label=document.createElement("div");
+ label.className="speaker";
+ label.textContent=role==="user"?"TOI":"✦ NOVA AI";
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+ item.append(label,bubble);
+ chat.appendChild(item);
+ item.scrollIntoView({behavior:"smooth",block:"nearest"});
+ return bubble;
+}
 
-    <section id="chat" aria-live="polite"></section>
+async function askNova(text){
+ const prompt=text.trim();
+ if(!prompt||send.disabled)return;
+ addMessage("user",prompt);
+ history.push({role:"user",content:prompt});
+ question.value="";
+ send.disabled=true;
+ status.textContent="NOVA AI réfléchit…";
+ const bubble=addMessage("assistant","Réflexion en cours…");
+ try{
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:history})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Erreur HTTP "+response.status);
+  if(typeof data.reply!=="string")throw new Error("Réponse serveur invalide.");
+  bubble.textContent=data.reply;
+  history.push({role:"assistant",content:data.reply});
+  status.textContent="Réponse reçue";
+ }catch(error){
+  bubble.textContent="Impossible d'obtenir une réponse : "+error.message;
+  status.textContent="Échec de la requête";
+ }finally{
+  send.disabled=false;
+ }
+}
 
-    <form class="composer" id="form">
-      <textarea id="question" placeholder="Pose ta question à NOVA AI..." required></textarea>
-      <div class="composer-bottom">
-        <span>Entrée pour envoyer · Maj + Entrée pour une ligne</span>
-        <button id="send" type="submit">Envoyer ↑</button>
-      </div>
-    </form>
-    <p id="status" role="status">Prêt à discuter</p>
-    <p class="notice">NOVA AI peut faire des erreurs. Vérifie les informations importantes.</p>
-  </main>
-
-  <script>
-    const form = document.getElementById("form");
-    const question = document.getElementById("question");
-    const chat = document.getElementById("chat");
-    const status = document.getElementById("status");
-    const send = document.getElementById("send");
-    const welcome = document.getElementById("welcome");
-
-    let conversation = [];
-
-    function addMessage(role, text) {
-      welcome.hidden = true;
-
-      const item = document.createElement("article");
-      item.className = "message " + role;
-
-      const label = document.createElement("div");
-      label.className = "speaker";
-      label.textContent = role === "user" ? "TOI" : "✦ NOVA AI";
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.textContent = text;
-
-      item.append(label, bubble);
-      chat.appendChild(item);
-      item.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      return bubble;
-    }
-
-    async function sendQuestion(text) {
-      const cleaned = text.trim();
-      if (!cleaned || send.disabled) return;
-
-      addMessage("user", cleaned);
-      conversation.push({ role: "user", content: cleaned });
-      question.value = "";
-      send.disabled = true;
-      status.textContent = "NOVA AI réfléchit…";
-
-      const replyBubble = addMessage("assistant", "Réflexion en cours…");
-
-      try {
-        const response = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: conversation })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Erreur du serveur (" + response.status + ")");
-        }
-
-        if (!data.reply) {
-          throw new Error("Le serveur n'a renvoyé aucune réponse.");
-        }
-
-        replyBubble.textContent = data.reply;
-        conversation.push({ role: "assistant", content: data.reply });
-        status.textContent = "Réponse reçue";
-      } catch (error) {
-        replyBubble.textContent = "Impossible d'obtenir une réponse : " + error.message;
-        status.textContent = "Erreur de connexion";
-      } finally {
-        send.disabled = false;
-        question.focus();
-      }
-    }
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      sendQuestion(question.value);
-    });
-
-    question.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        form.requestSubmit();
-      }
-    });
-
-    document.querySelectorAll("[data-mode]").forEach((button) => {
-      button.addEventListener("click", () => {
-        question.value = button.dataset.mode;
-        question.focus();
-      });
-    });
-
-    document.getElementById("newChat").addEventListener("click", () => {
-      conversation = [];
-      chat.replaceChildren();
-      welcome.hidden = false;
-      status.textContent = "Nouvelle conversation";
-      question.value = "";
-    });
-
-    document.getElementById("history").addEventListener("click", () => {
-      if (!conversation.length) {
-        status.textContent = "Aucune conversation dans cette session.";
-      } else {
-        status.textContent = "Conversation actuelle : " +
-          conversation.filter(m => m.role === "user").length + " question(s).";
-      }
-    });
-  </script>
+form.addEventListener("submit",event=>{
+ event.preventDefault();
+ askNova(question.value);
+});
+question.addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  form.requestSubmit();
+ }
+});
+document.querySelectorAll("[data-prompt]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  question.value=button.dataset.prompt;
+  question.focus();
+ });
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ history=[];
+ chat.replaceChildren();
+ welcome.hidden=false;
+ question.value="";
+ status.textContent="Nouvelle conversation";
+});
+</script>
 </body>
 </html>
+
